@@ -25,6 +25,7 @@ export const COVERS: readonly CoverKey[] = ["sunset", "ocean", "forest", "dusk",
 export const MAX_TITLE = 200;
 export const MAX_BLOCK_TEXT = 10000;
 export const MAX_BLOCKS = 1000;
+export const MAX_COMMENT_LENGTH = 2000;
 const MAX_ICON = 16;
 
 function cleanText(value: unknown, label: string, max: number): string {
@@ -71,4 +72,20 @@ export function cleanBlocks(value: unknown, newId: () => string): Block[] {
     if (type === "callout") block.icon = cleanIcon(item.icon ?? null) ?? "💡";
     return block;
   });
+}
+
+export function cleanCommentText(value: unknown): string {
+  const normalized = typeof value === "string" ? value.replace(/\r\n?/g, "\n") : "";
+  if (normalized.trim().length === 0) {
+    throw new ValidationError("Les commentaires vides ne sont pas autorisés");
+  }
+  if (normalized.length > MAX_COMMENT_LENGTH) {
+    throw new ValidationError(`Commentaire : ${MAX_COMMENT_LENGTH} caractères maximum.`);
+  }
+  return normalized;
+}
+
+export function cleanCommentAuthor(value: unknown): string {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  return trimmed.length > 0 ? trimmed.slice(0, MAX_TITLE) : "Anonyme";
 }

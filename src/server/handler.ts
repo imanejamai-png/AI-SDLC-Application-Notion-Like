@@ -1,3 +1,4 @@
+import { createComment, listComments } from "./comments.js";
 import { HttpError } from "./errors.js";
 import { createPage, deletePage, getPage, listPages, listTrash, updatePage } from "./pages.js";
 
@@ -42,6 +43,9 @@ async function route(request: Request): Promise<Response> {
         await deletePage(pageId);
         return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
       }
+    } else if (pageId !== undefined && parts.length === 3 && parts[2] === "comments") {
+      if (method === "GET") return json(200, await listComments(pageId));
+      if (method === "POST") return json(201, await createComment(pageId, await readJson(request)));
     }
   }
   throw new HttpError(404, "Route inconnue.");
