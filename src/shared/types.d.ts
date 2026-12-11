@@ -42,3 +42,11 @@ export interface Page extends PageSummary {
   blocks: Block[];
   createdAt: string;
 }
+
+export interface Comment {
+  id: string;
+  pageId: string;
+  author: string;
+  text: string;
+  createdAt: string;
+}
